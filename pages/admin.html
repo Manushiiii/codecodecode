@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel Administrativo - Iplacex Store</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* Estilos alineados al Capítulo 7.4.1 */
+        .table-container { background: white; padding: 25px; border-radius: 12px; }
+        .stock-critico { background-color: #fff5f5; border-left: 5px solid #ff4757 !important; }
+        .status-pill { font-size: 0.85rem; padding: 5px 12px; border-radius: 20px; font-weight: 500; }
+        .alert-stock { position: fixed; top: 80px; right: 20px; z-index: 1050; display: none; }
+    </style>
+</head>
+<body class="bg-light">
+    <script src="components/navbar.js"></script>
+
+    <div id="stock-alert" class="alert alert-danger alert-stock shadow-lg" role="alert">
+        <strong>⚠️ ¡Atención!</strong> Hay productos con stock crítico (menos de 5 unidades).
+    </div>
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold">Gestión de Inventario</h2>
+                <p class="text-muted">Control centralizado de productos y existencias</p>
+            </div>
+            <div class="text-end">
+                <span class="badge bg-dark p-2">Perfil: Administrador</span>
+                <br>
+                <small class="text-muted">Sede: Talca, Chile</small>
+            </div>
+        </div>
+
+        <div class="table-container shadow-sm border">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre del Producto</th>
+                        <th>Precio Unitario</th>
+                        <th>Existencias (Stock)</th>
+                        <th>Estado</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-productos">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Verificación de Seguridad (Capítulo 7.2.1)
+        if (sessionStorage.getItem('rol') !== 'administrador') {
+            alert("Acceso no autorizado. Debe iniciar sesión como administrador.");
+            window.location.href = "login.html";
+        }
+
+        async function cargarPanelAdmin() {
+            try {
+                const res = await fetch('/api/productos');
+                const productos = await res.json();
+                const tabla = document.getElementById('tabla-productos');
+                let hayCritico = false;
+
+                tabla.innerHTML = productos.map(p => {
+                    const esCritico = p.stock < 5;
+                    if (esCritico) hayCritico = true;
+
+                    return `
+                        <tr class="${esCritico ? 'stock-critico' : ''}">
+                            <td class="text-muted">#${p.id_producto}</td>
+                            <td><span class="fw-bold">${p.nombre}</span></td>
+                            <td>$${p.precio.toLocaleString()}</td>
+                            <td style="width: 150px;">
+                                <input type="number" 
+                                    class="form-control form-control-sm ${esCritico ? 'border-danger' : ''}" 
+                                    value="${p.stock}" 
+                                    onchange="actualizarExistencias(${p.id_producto}, this.value)">
+                            </td>
+                            <td>
+                                <span class="status-pill ${p.id_estado === 1 ? 'bg-success text-white' : 'bg-warning text-dark'}">
+                                    ${p.nombre_estado}
+                                </span>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-dark" onclick="verReporte(${p.id_producto})">
+                                    📊 Reporte
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                // Mostrar/Ocultar alerta de stock (Evento Dinámico)
+                document.getElementById('stock-alert').style.display = hayCritico ? 'block' : 'none';
+
+            } catch (error) {
+                console.error("Error al cargar datos administrativos:", error);
+            }
+        }
+
+        async function actualizarExistencias(id, nuevoStock) {
+            try {
+                const res = await fetch(`/api/admin/productos/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ stock: parseInt(nuevoStock) })
+                });
+
+                if (res.ok) {
+                    // Recargar para actualizar alertas visuales
+                    cargarPanelAdmin();
+                }
+            } catch (error) {
+                alert("Error al actualizar el servidor.");
+            }
+        }
+
+        function verReporte(id) {
+            alert("Generando reporte de trazabilidad para el producto #" + id + " (Capítulo 7.1.2)");
+        }
+
+        // Inicialización
+        window.onload = cargarPanelAdmin;
+    </script>
+</body>
+</html>

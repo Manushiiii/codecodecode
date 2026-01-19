@@ -1,0 +1,74 @@
+/* pages/assets/style.css */
+:root {
+    --primary-blue: #007bff;
+    --dark-blue: #0056b3;
+    --accent-red: #ff4757;
+    --light-bg: #f8f9fa;
+    --text-main: #2d3436;
+    --glass-white: rgba(255, 255, 255, 0.95);
+}
+
+body {
+    background-color: var(--light-bg);
+    color: var(--text-main);
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Tarjetas de Producto Estilo Galería */
+.product-card {
+    border: none;
+    border-radius: 15px;
+    background: white;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    overflow: hidden;
+}
+
+.product-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+}
+
+.img-zoom-container {
+    height: 250px;
+    overflow: hidden;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+}
+
+.img-zoom-container img {
+    transition: transform 0.5s ease;
+    max-height: 100%;
+    object-fit: contain;
+}
+
+.product-card:hover .img-zoom-container img {
+    transform: scale(1.1);
+}
+
+/* Botones Modernos */
+.btn-primary {
+    background-color: var(--primary-blue);
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+.btn-primary:hover {
+    background-color: var(--dark-blue);
+    transform: scale(1.02);
+}
+
+/* Navbar de Vidrio (Glassmorphism) */
+.glass-nav {
+    background: var(--glass-white);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
